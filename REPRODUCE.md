@@ -179,6 +179,7 @@ for s in subs_ingest build train infer profiles; do .venv/bin/python src/s03s_ar
 .venv/bin/python src/s02_llm_api.py configs/s05_ending.yaml --key sent             # остальное (стоп 95 ₽)
 .venv/bin/python src/s05_ending.py configs/s05_ending.yaml --step analyze          # 2.3–2.4: reports/05_ending.md
 .venv/bin/python src/s05_ending_lex.py configs/s05_ending.yaml                   # правка v3, п. 4: классификатор и RSL на предложениях концовок
+.venv/bin/python src/s11_audit.py configs/s11_audit.yaml                         # этап 11: пересчёты по проверке (готовые parquet, без моделей и API)
 ```
 
 ### Этап 6. RQ2 — расстояние до волшебной сказки
@@ -245,6 +246,8 @@ for s in subs_ingest build train infer profiles; do .venv/bin/python src/s03s_ar
 | `reports/05_mean_arcs.md` | `s05_mean_arcs.py` |
 | `reports/05_ending.md` | `s05_ending.py` (шаги contrast → sample → разметка → analyze) |
 | `reports/05_ending_lex.md` | `s05_ending_lex.py` (после разметки по предложениям; без LLM) |
+| `reports/11_audit_numbers.md` | `s11_audit.py` (после этапов 2–6; без моделей и API) |
+| `reports/11_audit.md` | вручную (проверка кода и выводов) |
 | `reports/03s_arceology_v2[_sample].md`, `figures/03s_profiles_K{50,100,127}_v2.*` | `s03s_arceology.py` с `configs/s03s_arceology_v2.yaml` (основная версия в статьях) |
 | `reports/03s_arceology[_sample].md`, `figures/03s_profiles_K127.*` | `s03s_arceology.py` (шаги subs_ingest → build → train → infer → profiles); LDA в 8 потоков — побитово не воспроизводится |
 | `reports/06_distance.md`, `06_distance_secondary[_sample].md` | `s06_distance.py` |

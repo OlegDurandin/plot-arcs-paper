@@ -75,7 +75,7 @@ def gold_signals(cfg, key: pd.DataFrame) -> pd.DataFrame:
     mc = cfg["models"]
     dev = mc["device"] if torch.backends.mps.is_available() else "cpu"
     tok = AutoTokenizer.from_pretrained(mc["sentiment"]["hf"], revision=mc["sentiment"].get("revision"))
-    models = {"sent": AutoModelForSequenceClassification.from_pretrained(mc["sentiment"]["hf"]).to(dev).eval(),
+    models = {"sent": AutoModelForSequenceClassification.from_pretrained(mc["sentiment"]["hf"], revision=mc["sentiment"].get("revision")).to(dev).eval(),
               "emo": AutoModelForSequenceClassification.from_pretrained(mc["emotion"]["hf"]).to(dev).eval()}
     # как в основном расчёте: куски ≤ 510 токенов по предложениям, среднее по словам
     sent = {}

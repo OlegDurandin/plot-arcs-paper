@@ -120,10 +120,10 @@ def main():
     out = ROOT / cfg["out_dir"] / ("clf" if args.full else "clf_sample")
     mc = cfg["models"]
     device = mc["device"] if torch.backends.mps.is_available() else "cpu"
-    tok = AutoTokenizer.from_pretrained(mc["sentiment"]["hf"])
+    tok = AutoTokenizer.from_pretrained(mc["sentiment"]["hf"], revision=mc["sentiment"].get("revision"))
     tok2 = AutoTokenizer.from_pretrained(mc["emotion"]["hf"])
     assert tok.get_vocab() == tok2.get_vocab(), "у моделей разные токенизаторы — нужен раздельный проход"
-    models = {"sent": AutoModelForSequenceClassification.from_pretrained(mc["sentiment"]["hf"]).to(device).eval(),
+    models = {"sent": AutoModelForSequenceClassification.from_pretrained(mc["sentiment"]["hf"], revision=mc["sentiment"].get("revision")).to(device).eval(),
               "emo": AutoModelForSequenceClassification.from_pretrained(mc["emotion"]["hf"]).to(device).eval()}
     labels = {k: [m.config.id2label[i] for i in range(m.config.num_labels)] for k, m in models.items()}
     cols = [f"sent_{x}" for x in labels["sent"]] + [f"emo_{x}" for x in labels["emo"]]

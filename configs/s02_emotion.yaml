@@ -20,7 +20,7 @@ lexicons:
 models:
   sentiment:
     hf: seara/rubert-tiny2-russian-sentiment
-    revision: ad9be38671   # sha коммита на HF при загрузке (2026-11-24)
+    revision: ad9be38671d4444945734cce7cdaadacc5002cc4   # полный sha коммита на HF (снимок в кэше, 2026-11-24)
     license: MIT
     labels: [neutral, positive, negative]   # score = P(positive) − P(negative)
   emotion:
