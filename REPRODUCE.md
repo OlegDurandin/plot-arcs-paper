@@ -148,6 +148,9 @@ for s in subs_ingest build train infer profiles; do .venv/bin/python src/s03s_ar
 for s in subs_ingest build train infer profiles; do .venv/bin/python src/s03s_arceology.py configs/s03s_arceology_v2.yaml $s; done
 # проверка без эпизодов с заставкой «Ранее в сериале…» (только шаг profiles, θ и модели v2)
 .venv/bin/python src/s03s_arceology.py configs/s03s_arceology_v2_norecap.yaml profiles
+# точка отсчёта для сопоставления тем: вторая LDA каждого корпуса с seed 43 (≈ 15 мин), сравнение
+.venv/bin/python src/s03s_seedref.py configs/s03s_seedref.yaml train
+.venv/bin/python src/s03s_seedref.py configs/s03s_seedref.yaml compare
 .venv/bin/python src/s03_embed_report.py configs/s03_robust.yaml --sample   # таблицы по ≈ 10 шардам
 .venv/bin/python src/s03_embed_report.py configs/s03_robust.yaml            # reports/03_embeddings_full.md
 ```
@@ -191,6 +194,26 @@ for s in subs_ingest build train infer profiles; do .venv/bin/python src/s03s_ar
 .venv/bin/python src/s06_distance.py configs/s06_distance.yaml --secondary --sample   # классификатор, 10 % корпуса
 .venv/bin/python src/s06_distance.py configs/s06_distance.yaml --secondary            # классификатор, полный корпус
 ```
+
+### Этап 12. Исключение сказки № 569 (2026-12-19)
+
+Сказка № 569 (ATU 780) перенесена из `magic` в `legend` в `configs/s00_inventory.yaml`. При воспроизведении с нуля
+это уже учтено в `s00d_select.py`, но выборки LLM-дуг и предложений концовок в нашем прогоне вытянуты **до**
+исключения (с базой из 179 сказок: от неё зависят пределы длины прозы и номера uid). Чтобы получить те же ключи и
+ответы LLM, нужны исходные ключи; затем:
+
+```bash
+.venv/bin/python src/s00d_select.py configs/s00_inventory.yaml                  # analysis_set без № 569 в базе
+.venv/bin/python src/s12_exclude.py configs/s12_exclude.yaml filter --apply     # удалить № 569 из ключей и шума (копии — pre_s12/)
+.venv/bin/python src/s12_exclude.py configs/s12_exclude.yaml clean --apply      # удалить кэши сводных шагов
+```
+
+Затем повторить сводные шаги: `s04_nulls.py` arcs / metrics / report, `s04_archetype_null.py`, `s04_selection.py`,
+`s04_fanfic_endings.py`, `s02_validate_llm.py`, `s02_ensemble.py`, `s02_position_report.py`, `s02_arcs_compare.py`,
+`s02_beginnings.py`, `s03_report.py` (K = 50, 100), `s03_robust.py report`, `s03_embed_report.py`, `s05_mean_arcs.py`,
+`s05_ending.py` (contrast, analyze), `s05_ending_lex.py`, `s06_distance.py` (оба варианта), `s10_figures.py`,
+`s11_audit.py`. Раздел 5 отчёта `02_position_error.md` (чтение примеров) дописан вручную и при перегенерации
+пропадает — его нужно вернуть из истории.
 
 ### Партия для студентов
 
@@ -251,6 +274,7 @@ for s in subs_ingest build train infer profiles; do .venv/bin/python src/s03s_ar
 | `reports/11_audit_numbers.md` | `s11_audit.py` (после этапов 2–6; без моделей и API) |
 | `reports/11_audit.md` | вручную (проверка кода и выводов) |
 | `reports/03s_arceology_v2[_sample].md`, `figures/03s_profiles_K{50,100,127}_v2.*` | `s03s_arceology.py` с `configs/s03s_arceology_v2.yaml` (основная версия в статьях) |
+| `reports/03s_seedref[_sample].md` | `s03s_seedref.py` с `configs/s03s_seedref.yaml` (точка отсчёта для сходства тем) |
 | `reports/03s_arceology_v2_norecap[_sample].md`, `figures/03s_profiles_K{50,100,127}_v2_norecap.*` | `s03s_arceology.py profiles` с `configs/s03s_arceology_v2_norecap.yaml` (проверка без заставок) |
 | `reports/03s_arceology[_sample].md`, `figures/03s_profiles_K127.*` | `s03s_arceology.py` (шаги subs_ingest → build → train → infer → profiles); LDA в 8 потоков — побитово не воспроизводится |
 | `reports/06_distance.md`, `06_distance_secondary[_sample].md` | `s06_distance.py` |

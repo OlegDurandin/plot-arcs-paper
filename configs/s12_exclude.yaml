@@ -1,0 +1,27 @@
+# Этап 12 — исключение текстов из базы после выборок (2026-12-19, решение пользователя по проверке 11).
+# № 569 «Сказка о серебряном блюдечке и наливном яблочке» — ATU 780 (категория Викитеки), вне диапазона волшебных
+# сказок 300–749; в configs/s00_inventory.yaml перенесена из magic в legend.
+seed: 42
+exclude_docs: [af:569]
+
+# Файлы, где строки исключённых текстов удаляются (оригинал — в pre_s12/ рядом). Это ключи выборок и результаты,
+# вытянутые с прежней базой: ответы LLM по uid, бутстрэп шума, предложения концовок.
+filter_files:
+  - data/processed/s02/llm_arcs/arcs_key.parquet          # LLM-дуги (20 сегментов)
+  - data/processed/s02/llm_api/silver_key.parquet         # серебро (4 сегмента)
+  - data/processed/s02/llm_api/silver_signals.parquet
+  - data/processed/s05/ending/sent_key.parquet             # предложения концовок (8 запросов)
+  - data/processed/s05/ending/sentences.parquet
+  - data/processed/s05/ending/tale_parts.parquet
+  - data/processed/s04/full/noise_N20.parquet              # шум дуги: бутстрэп предложений (MPS), 1 текст
+# Не меняются (записано в experiment_results.md): ключи партий для студентов (уже розданы), сегменты, оценки
+# классификатора и словаря, θ и модели LDA этапа 3 (сказка дала 3 обучающих куска из 40 000), эмбеддинги.
+
+# Кэши сводных шагов: удаляются и пересчитываются (читают analysis_set и ключи заново).
+clean:
+  - data/processed/s04/full/arcs_N10.parquet
+  - data/processed/s04/full/arcs_N20.parquet
+  - data/processed/s04/full/metrics_N10.parquet
+  - data/processed/s04/full/metrics_N20.parquet
+  - data/processed/s04/full/weights_N20.parquet
+  - data/processed/s11/*.parquet
