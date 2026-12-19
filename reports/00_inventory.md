@@ -218,36 +218,36 @@ Ficbook, если единица — глава: глав 104370, из них �
 
 | unit | corpus | form | единиц | авторов | медиана_слов | в_лимите_20 |
 |---|---|---|---|---|---|---|
-| chapter | ficbook | fanfic | 79 907 | 8 040 | 1 917 | 40 460 |
-| chapter | proza | novel | 20 460 | 1 592 | 1 712 | 10 205 |
+| chapter | ficbook | fanfic | 79 565 | 7 839 | 1 919 | 40 125 |
+| chapter | proza | novel | 20 251 | 1 588 | 1 705 | 10 142 |
 | chapter | proza | novella | 34 | 9 | 1 189 | 34 |
-| chapter | proza | povest | 17 310 | 2 287 | 1 677 | 11 085 |
+| chapter | proza | povest | 16 908 | 2 278 | 1 641 | 11 035 |
 | chapter | proza | story | 321 | 41 | 1 403 | 199 |
-| linked_work | proza | novel | 307 | 225 | 42 175 | 307 |
-| linked_work | proza | povest | 150 | 120 | 13 920 | 150 |
+| linked_work | proza | novel | 306 | 224 | 42 202 | 306 |
+| linked_work | proza | povest | 149 | 119 | 13 916 | 149 |
 | linked_work | proza | short_series | 230 | 185 | 5 414 | 230 |
 | text | afanasyev | tale | 241 | 165 | 1 098 | 241 |
 | text | fairytales | tale | 1 893 | 109 | 1 473 | 1 074 |
-| text | ficbook | fanfic | 14 005 | 8 464 | 2 862 | 13 817 |
-| text | proza | novel | 784 | 498 | 54 938 | 784 |
-| text | proza | novella | 8 277 | 2 157 | 1 206 | 5 953 |
-| text | proza | povest | 1 895 | 1 158 | 19 071 | 1 829 |
-| text | proza | story | 220 113 | 31 693 | 1 313 | 146 508 |
+| text | ficbook | fanfic | 13 714 | 8 257 | 2 920 | 13 526 |
+| text | proza | novel | 773 | 493 | 54 839 | 773 |
+| text | proza | novella | 8 200 | 2 150 | 1 203 | 5 895 |
+| text | proza | povest | 1 879 | 1 150 | 19 092 | 1 813 |
+| text | proza | story | 218 028 | 31 631 | 1 308 | 146 077 |
 
 ### Завершённость (`is_complete`)
 
 | unit | corpus | form | assumed | explicit | false | unknown |
 |---|---|---|---|---|---|---|
-| linked_work | proza | novel | 0 | 84 | 17 | 206 |
-| linked_work | proza | povest | 0 | 21 | 7 | 122 |
+| linked_work | proza | novel | 0 | 84 | 17 | 205 |
+| linked_work | proza | povest | 0 | 21 | 7 | 121 |
 | linked_work | proza | short_series | 0 | 26 | 14 | 190 |
 | text | afanasyev | tale | 0 | 241 | 0 | 0 |
 | text | fairytales | tale | 0 | 1 893 | 0 | 0 |
-| text | ficbook | fanfic | 0 | 14 005 | 0 | 0 |
-| text | proza | novel | 688 | 77 | 0 | 19 |
-| text | proza | novella | 7 660 | 35 | 576 | 6 |
-| text | proza | povest | 1 772 | 117 | 0 | 6 |
-| text | proza | story | 214 866 | 1 636 | 3 487 | 124 |
+| text | ficbook | fanfic | 0 | 13 714 | 0 | 0 |
+| text | proza | novel | 677 | 77 | 0 | 19 |
+| text | proza | novella | 7 584 | 34 | 576 | 6 |
+| text | proza | povest | 1 756 | 117 | 0 | 6 |
+| text | proza | story | 212 791 | 1 634 | 3 483 | 120 |
 
 Значения: **explicit** — завершённость подтверждена (сказка из сборника; статус «завершён» на Ficbook; «Конец», «Закончено» в последних 400 символах; эпилог/окончание в заголовках серии); **assumed** — одна запись Проза.ру без признаков продолжения и без «Часть 1 / Книга первая / Глава 1» в заголовке; **false** — «продолжение следует», «Конец первой части / 1-й книги…», статус «в процессе / заморожен»; **unknown** — заголовок-фрагмент или первая часть, серия без маркеров.
 
@@ -255,10 +255,10 @@ Ficbook, если единица — глава: глав 104370, из них �
 
 | единица | форма | основной_порог | строгий_порог | авторов_строгий | строгий_explicit_assumed | строгий_explicit |
 |---|---|---|---|---|---|---|
-| linked_work | novel | 307 | 167 | 126 | 56 | 56 |
-| linked_work | povest | 150 | 63 | 54 | 10 | 10 |
-| text | novel | 784 | 535 | 351 | 522 | 51 |
-| text | povest | 1 895 | 1 318 | 826 | 1 312 | 92 |
+| linked_work | novel | 306 | 167 | 126 | 56 | 56 |
+| linked_work | povest | 149 | 62 | 53 | 10 | 10 |
+| text | novel | 773 | 525 | 347 | 512 | 51 |
+| text | povest | 1 879 | 1 308 | 821 | 1 302 | 92 |
 
 Строгие пороги: повесть ≥ 15000, роман ≥ 40000 слов.
 
@@ -271,9 +271,9 @@ Ficbook, если единица — глава: глав 104370, из них �
 | bylichka | 20 | 0 | 0 | 0 | 0 |
 | formula | 32 | 0 | 1 | 0 | 0 |
 | heroic | 7 | 6 | 6 | 0.02 | 0.02 |
-| legend | 4 | 1 | 1 | 0 | 0 |
-| magic | 227 | 179 | 208 | 0.74 | 0.66 |
-| novella | 33 | 13 | 26 | 0.05 | 0.08 |
+| legend | 6 | 2 | 3 | 0.01 | 0.01 |
+| magic | 226 | 178 | 207 | 0.74 | 0.65 |
+| novella | 32 | 13 | 25 | 0.05 | 0.08 |
 | итого | 518 | 241 | 317 | 1 | 1 |
 
 Типы — по разделам ATU (разметка `afanasyev_types` в конфиге): animal 1–299; magic 300–749; heroic — пересказы былин; legend 750–849; novella 850–1199; anecdote 1200–1999 (вкл. небылицы); formula 2000–2399; bylichka — несказочная проза (исключена). При 600/400 — без быличек. Основная база — magic при 600 (`base_magic600`).
