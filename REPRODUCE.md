@@ -146,6 +146,8 @@ for s in subs_ingest build train infer profiles; do .venv/bin/python src/s03s_ar
 # v2 (в статьях): дочистка ремарок и словаря субтитров. Перед полным прогоном скопировать прозу из v1:
 #   data/processed/s03s/full/{prose,prose_meta.parquet,theta/prose_K*} → data/processed/s03s_v2/full/, models/s03s/full/lda_prose_K*.bin → models/s03s_v2/full/
 for s in subs_ingest build train infer profiles; do .venv/bin/python src/s03s_arceology.py configs/s03s_arceology_v2.yaml $s; done
+# проверка без эпизодов с заставкой «Ранее в сериале…» (только шаг profiles, θ и модели v2)
+.venv/bin/python src/s03s_arceology.py configs/s03s_arceology_v2_norecap.yaml profiles
 .venv/bin/python src/s03_embed_report.py configs/s03_robust.yaml --sample   # таблицы по ≈ 10 шардам
 .venv/bin/python src/s03_embed_report.py configs/s03_robust.yaml            # reports/03_embeddings_full.md
 ```
@@ -249,6 +251,7 @@ for s in subs_ingest build train infer profiles; do .venv/bin/python src/s03s_ar
 | `reports/11_audit_numbers.md` | `s11_audit.py` (после этапов 2–6; без моделей и API) |
 | `reports/11_audit.md` | вручную (проверка кода и выводов) |
 | `reports/03s_arceology_v2[_sample].md`, `figures/03s_profiles_K{50,100,127}_v2.*` | `s03s_arceology.py` с `configs/s03s_arceology_v2.yaml` (основная версия в статьях) |
+| `reports/03s_arceology_v2_norecap[_sample].md`, `figures/03s_profiles_K{50,100,127}_v2_norecap.*` | `s03s_arceology.py profiles` с `configs/s03s_arceology_v2_norecap.yaml` (проверка без заставок) |
 | `reports/03s_arceology[_sample].md`, `figures/03s_profiles_K127.*` | `s03s_arceology.py` (шаги subs_ingest → build → train → infer → profiles); LDA в 8 потоков — побитово не воспроизводится |
 | `reports/06_distance.md`, `06_distance_secondary[_sample].md` | `s06_distance.py` |
 | `reports/03_embeddings_full[_sample].md` | `s03_embed_report.py` |

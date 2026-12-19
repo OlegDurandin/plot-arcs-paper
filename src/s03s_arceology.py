@@ -542,6 +542,19 @@ def match_topics(mdl_a, mdl_b):
     return S, len(common)
 
 
+def recap_episodes(cfg, sample):
+    """Эпизоды с заставкой «Ранее в сериале…» / «В предыдущих сериях…» (проверка 2026-12-19): в первых first_cues
+    репликах есть одна из лемм (после стоп-слов от «Ранее в сериале» остаётся «сериал»). Правило задано до пересчёта."""
+    rc = cfg["profiles"]["exclude_recap"]
+    lem = set(rc["lemmas"])
+    hits = set()
+    for p in sorted((out_dir(cfg, sample) / "subs_cues").glob("shard-*.parquet")):
+        d = pd.read_parquet(p, columns=["episode_id", "cue_idx", "content"]).sort_values(["episode_id", "cue_idx"])
+        d = d.groupby("episode_id").head(rc["first_cues"])
+        hits |= set(d.loc[d["content"].str.split().map(lambda w: not lem.isdisjoint(w)), "episode_id"])
+    return {f"ep:{e}" for e in hits}
+
+
 def cmd_profiles(cfg, sample):
     import tomotopy as tp
     import matplotlib
@@ -562,6 +575,15 @@ def cmd_profiles(cfg, sample):
     shared = np.random.default_rng(cfg["seed"])
     smeta = pd.read_parquet(od / "subs_meta.parquet").set_index("doc_id")
     pmeta = pd.read_parquet(od / "prose_meta.parquet").set_index("doc_id")
+    tag = cfg.get("profiles_tag", "")          # суффикс файлов topics_*.csv / match_*.npy, чтобы не затирать основной прогон
+    drop = recap_episodes(cfg, sample) if pc.get("exclude_recap") else set()
+
+    def load(key, kind):
+        ids, X = load_theta(od, key, kind)
+        if key.startswith("subs") and drop:
+            keep = ~np.isin(ids, list(drop))
+            ids, X = ids[keep], X[keep]
+        return ids, X
     name = {"subs": "субтитры сериалов (Ororo, русские субтитры)", "prose": "проза + фанфики (Проза.ру, Ficbook)"}
     L = [f"# Этап 3s — Plot Arceology: темы субтитров и прозы + фанфиков{' (выборочный прогон)' if sample else ''}\n",
          "Отдельная LDA на каждом корпусе (правила словаря — этап 3). Позиционный профиль темы — средняя доля темы в "
@@ -571,25 +593,32 @@ def cmd_profiles(cfg, sample):
          "(> 0 — края, < 0 — середина); z — относительно нулевой модели (перестановка сегментов внутри текста, "
          f"{pc['n_perm']} раз). Тема значима, если амплитуда профиля больше, чем в нулевой модели (FDR q = {pc['fdr_q']}); "
          "класс — компонента с большим |z|.\n"]
+    if drop:
+        rc = pc["exclude_recap"]
+        n_an = len(smeta)
+        n_dr = len(drop & set(smeta.index))
+        L.append(f"**Без эпизодов с заставкой.** Исключены эпизоды, в первых {rc['first_cues']} репликах которых есть лемма "
+                 f"{' или '.join('«' + w + '»' for w in rc['lemmas'])}: {n_dr} из {n_an} эпизодов анализа "
+                 f"({n_dr / n_an:.1%}). Проза + фанфики — без изменений.\n")
     res = {}
     for K in Ks:
         L.append(f"\n## K = {K}\n")
         for corp, meta in [("subs", smeta), ("prose", pmeta)]:
             key = f"{corp}_K{K}"
-            ids, X = load_theta(od, key, "words")
+            ids, X = load(key, "words")
             units = meta.loc[ids, "unit"].to_numpy()
             pr = corpus_profiles(X, units, stream(K, corp, "words"), cfg)
             cls, sig = classify(pr, pc["fdr_q"])
             tj = json.loads((od / corp / f"topics_K{K}.json").read_text())
             tab = topic_table(pr, cls, tj, K)
-            tab.to_csv(od / f"topics_{key}.csv", index=False)
+            tab.to_csv(od / f"topics_{key}{tag}.csv", index=False)
             res[key] = (pr, cls, tab, tj)
             cnt = pd.Series(cls).value_counts().to_dict()
             L.append(f"### {name[corp]}: {pr['n_texts']} текстов, {pr['n_units']} единиц; ll/слово {tj['ll_per_word']:.3f}, "
                      f"средняя c_npmi {np.mean(list(tj['coherence_c_npmi'].values())):.3f}\n")
             L.append("Классы формы профиля: " + ", ".join(f"{k} — {v}" for k, v in cnt.items()) + ".\n")
             if corp == "subs":
-                ids_t, Xt = load_theta(od, key, "time")
+                ids_t, Xt = load(key, "time")
                 prt = corpus_profiles(Xt, smeta.loc[ids_t, "unit"].to_numpy(), stream(K, "subs", "time"), cfg)
                 clt, _ = classify(prt, pc["fdr_q"])
                 agree = np.mean(clt == cls)
@@ -608,7 +637,7 @@ def cmd_profiles(cfg, sample):
         ma = tp.LDAModel.load(str(mdir / f"lda_subs_K{K}.bin"))
         mb = tp.LDAModel.load(str(mdir / f"lda_prose_K{K}.bin"))
         S, nc = match_topics(ma, mb)
-        np.save(od / f"match_K{K}.npy", S)
+        np.save(od / f"match_K{K}{tag}.npy", S)
         ts, tp_ = res[f"subs_K{K}"], res[f"prose_K{K}"]
         best = S.argmax(1)
         mutual = [i for i in range(len(S)) if S[:, best[i]].argmax() == i]
